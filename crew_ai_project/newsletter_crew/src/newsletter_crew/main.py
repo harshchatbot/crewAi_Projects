@@ -92,3 +92,69 @@ def run_with_trigger():
         return result
     except Exception as e:
         raise Exception(f"An error occurred while running the crew with trigger: {e}")
+
+
+
+
+
+
+
+
+
+def extract_scores(markdown_text: str):
+    """
+    Look for numeric scores inside the Quality Score section of the LLM output.
+    Example expected lines:
+      - Grammar: 9/10
+      - Clarity: 8/10
+      - Readability: 9/10
+    """
+    pattern = r"Grammar:\s*(\d+)/10.*?Clarity:\s*(\d+)/10.*?Readability:\s*(\d+)/10"
+    match = re.search(pattern, markdown_text, flags=re.IGNORECASE | re.DOTALL)
+    if match:
+        g, c, r = map(int, match.groups())
+        avg = round((g + c + r) / 3, 2)
+        return g, c, r, avg
+    return None, None, None, None
+
+
+
+
+
+def run_proofreader(topic: str, draft: str):
+    """Run the grammar reviewer and print numeric scores at the end."""
+    c = NewsletterCrew()
+    crew = c.crew_for_proofread()
+    print(f"🔍 Running grammar review for topic: {topic}\n")
+    result = crew.kickoff(inputs={"topic": topic, "draft": draft})
+
+    print("\n--- FULL REVIEW REPORT ---\n")
+    print(result)
+
+    g, c_, r, avg = extract_scores(result)
+    print("\n===============================")
+    if g:
+        print(f"🧾 QUALITY SCORES (out of 10)")
+        print(f"Grammar     : {g}/10")
+        print(f"Clarity     : {c_}/10")
+        print(f"Readability : {r}/10")
+        print(f"✅ Average   : {avg}/10")
+    else:
+        print("⚠️ No numeric scores detected — make sure your agent always outputs them "
+              "in a 'Quality Score' section (Grammar:/Clarity:/Readability:).")
+    print("===============================\n")
+    return result
+
+
+if __name__ == "__main__":
+    topic = "Salesforce Automation Newsletter"
+    draft = """
+# Smart Automation in Salesforce
+
+Salesforce continue's to push it's automation capabilities, making repetetive tasks easyer and faster.
+Admins can now leverage Flow Orchestrator and Copilot to automate end-to-end workflows.
+
+This week we breakdown three examples from real companies and share common pitfalls.
+"""
+    run_proofreader(topic, draft)
+

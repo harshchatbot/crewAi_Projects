@@ -20,3 +20,38 @@ newsletter_writer_editor_task:
   expected_output: >
     Edit a newsletter article about {topic} 
   agent: newsletter_editor
+
+
+
+
+spelling_grammar_review_task:
+  description: >
+    You will receive:
+    - TOPIC: the subject of the newsletter.
+    - DRAFT: the current newsletter content (Markdown).
+
+    Your job:
+    1) Identify spelling, grammar, punctuation, and style issues.
+    2) Suggest improved sentences/phrases while preserving meaning and tone.
+    3) Flag any unclear, repetitive, or awkward passages.
+    4) DO NOT change facts or add new information.
+    5) Keep Markdown structure intact.
+
+    Output strictly in the following sections (Markdown):
+    ### Issues Found
+    - <bullet list of concrete issues with line/section references>
+
+    ### Suggested Improvements
+    - <for each issue, provide a suggested rewrite or phrasing>
+
+    ### Revised Passages
+    <include only paragraphs you substantially rewrote, in Markdown>
+
+    ### Quality Score
+    - Grammar: /10
+    - Clarity: /10
+    - Readability: /10
+  expected_output: >
+    A Markdown report with the four sections: "Issues Found", "Suggested Improvements",
+    "Revised Passages", and "Quality Score". Each score should be a number from 1–10.
+  agent: grammar_reviewer

@@ -39,6 +39,17 @@ class NewsletterCrew():
             config=self.agents_config['newsletter_editor'], # type: ignore[index]
             verbose=True
         )
+    
+    @agent
+    def grammar_reviewer(self) -> Agent:
+        cfg = self.agents_config["grammar_reviewer"]
+        return Agent(
+            role=cfg["role"],
+            goal=cfg["goal"],
+            backstory=cfg["backstory"],
+            verbose=True,
+            allow_delegation=False,
+        )
 
     # To learn more about structured task outputs,
     # task dependencies, and task callbacks, check out the documentation:
@@ -62,6 +73,19 @@ class NewsletterCrew():
             config=self.tasks_config['newsletter_writer_editor_task'], # type: ignore[index]
             output_file='report.md'
         )
+    
+    @task
+    def spelling_grammar_review_task(self) -> Task:
+        cfg = self.tasks_config["spelling_grammar_review_task"]
+        reviewer = self.grammar_reviewer()  # create/get the agent here
+        return Task(
+            description=cfg["description"],
+            expected_output=cfg["expected_output"],
+            agent=reviewer,
+        )
+    
+
+ 
 
     @crew
     def crew(self) -> Crew:
